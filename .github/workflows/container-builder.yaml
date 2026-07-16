@@ -1,0 +1,28 @@
+name: 'Container Builder'
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "main"
+      - "master"
+      - "development"
+      - "nimbus"
+
+jobs:
+  build-container:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Clonar Action Privada
+        run: |
+          git clone https://x-access-token:${{ secrets.CONTAINER_BUILDER_TOKEN }}@github.com/${{ github.repository_owner }}/container-builder.git actions_dir
+
+      - name: Build Container
+        uses: ./actions_dir
+        with:
+          branch: ${{ github.ref_name }}
+          repository: ${{ github.event.repository.name }}
+          registryPassword: ${{ secrets.OCI_REGISTRY_PASSWORD }}
